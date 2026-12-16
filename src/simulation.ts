@@ -6,6 +6,13 @@ export type Mode='ride'|'drive'
 export type EventName='close'|'lock'|'unlock'|'opened'|'depart'|'arrival'|'brake'|'miss'|'approach'|'change'
 export type Result={name:string;error:number;corrected:boolean;time:number;maxSpeed:number;score:number;automatic:boolean}
 export const notchLabel=(n:number)=>n===-9?'非常':n<0?'B'+(-n):n>0?'P'+n:'N'
+/**
+ * Master-controller tilt about X, in radians. Forward is -Z, so a positive
+ * tilt tips the grip toward the driver: power notches pull the handle back
+ * and brake notches push it away, as on Tokyo subway stock and matching the
+ * notch placard beside the handle (B toward the front, P toward the driver).
+ */
+export const masterHandleTilt=(notch:number)=>clamp(notch,-9,5)*.069
 export const smooth=(t:number)=>.5-.5*Math.cos(clamp(t,0,1)*Math.PI)
 export const arrivalWindow=1.25
 

@@ -7,6 +7,7 @@ import { carSpace, roof, sidesAndDoors } from './shell'
 import { passengerSpace } from './interior'
 import { nose } from './nose'
 import { cabPosition, driverCab, masterHandle, masterPosition } from './cab'
+import { masterHandleTilt } from '../simulation.ts'
 import { equipment, pantograph } from './equipment'
 
 export { getTrainSpec, type TrainSpec } from './fleet'
@@ -145,7 +146,7 @@ export function makeTrain(code:string,destination:string,service:string,stops:re
       materials.motion.z=clamp(speed/68)*.015
       lastSpeed=speed
       lastTime=time
-      if(lever)lever.rotation.x=-clamp(notch,-9,5)*.069
+      if(lever)lever.rotation.x=masterHandleTilt(notch)
       if(!distant)prints.update(speed,Math.round(notch),l,r,next,atStation,Math.round(lineSpeed??0))
     },
     dispose(){

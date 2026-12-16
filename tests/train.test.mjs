@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {getTrainSpec} from '../src/train/fleet.ts'
+import {masterHandleTilt} from '../src/simulation.ts'
 
 const cases=[
   ['G', '1000', 6, 16, 3, 1.435],
@@ -60,4 +61,17 @@ test('the mutable door offsets and selected model cannot leak into a second jour
   assert.equal(getTrainSpec('M').series,'2000')
   assert.equal(getTrainSpec('Mb').doors[0],-6)
   assert.throws(()=>getTrainSpec('X'),RangeError)
+})
+
+test('the master handle pulls toward the driver for power and pushes away for braking',()=>{
+  // Forward is -Z and the grip sits above the pivot, so a positive X tilt
+  // moves the grip toward the driver (+Z) and a negative tilt away from them.
+  assert.equal(masterHandleTilt(0),0)
+  assert.ok(masterHandleTilt(1)>0)
+  assert.ok(masterHandleTilt(5)>masterHandleTilt(1))
+  assert.ok(masterHandleTilt(-1)<0)
+  assert.ok(masterHandleTilt(-8)<masterHandleTilt(-1))
+  // Emergency (-9) and out-of-range notches stay at the ends of the travel.
+  assert.equal(masterHandleTilt(-9),masterHandleTilt(-12))
+  assert.equal(masterHandleTilt(5),masterHandleTilt(9))
 })
